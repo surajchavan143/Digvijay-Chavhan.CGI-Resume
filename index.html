@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digvijay Chavhan - CGI Generalist</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080706;--dark:#0f0e0c;--card:#141210;--border:#222018;--gold:#d4a843;--gold2:#f0c96a;--gold-dim:#7a6030;--white:#f5f0e8;--muted:#605a52;--light:#a89f94;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--white);font-family:'Space Mono',monospace;overflow-x:hidden;cursor:none;}
+#cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .2s,height .2s;}
+#cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(212,168,67,.4);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:all .12s ease;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);}
+#progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:1000;width:0%;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:20px 60px;display:flex;align-items:center;justify-content:space-between;}
+nav::before{content:'';position:absolute;inset:0;background:rgba(8,7,6,.85);backdrop-filter:blur(20px);border-bottom:1px solid rgba(212,168,67,.07);}
+.nav-logo{position:relative;font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:5px;color:var(--white);text-decoration:none;z-index:1;}
+.nav-logo em{color:var(--gold);font-style:normal;}
+.nav-links{position:relative;display:flex;gap:40px;list-style:none;z-index:1;}
+.nav-links a{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--gold);transition:width .3s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{position:relative;z-index:1;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;background:var(--gold);color:var(--bg);border:none;padding:11px 24px;cursor:none;transition:all .3s;}
+.nav-cta:hover{background:var(--gold2);}
+
+/* HERO */
+.hero{position:relative;height:100vh;display:flex;align-items:center;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(212,168,67,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(212,168,67,.03) 1px,transparent 1px);background-size:80px 80px;}
+.orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.1;animation:float 8s ease-in-out infinite;}
+.orb1{width:600px;height:600px;background:var(--gold);top:-200px;right:-100px;}
+.orb2{width:400px;height:400px;background:#8b3a2a;bottom:-100px;left:10%;animation-delay:-3s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-30px);}}
+.hero-content{position:relative;z-index:2;padding:0 60px;max-width:900px;}
+.hero-eyebrow{font-size:10px;letter-spacing:6px;color:var(--gold);text-transform:uppercase;margin-bottom:28px;display:flex;align-items:center;gap:16px;opacity:0;animation:slideUp .8s ease .3s forwards;}
+.hero-eyebrow::before{content:'';width:40px;height:1px;background:var(--gold);}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,12vw,160px);line-height:.88;letter-spacing:3px;margin-bottom:10px;opacity:0;animation:slideUp .9s ease .5s forwards;}
+.hero-title-outline{font-family:'Bebas Neue',sans-serif;font-size:clamp(80px,12vw,160px);line-height:.88;letter-spacing:3px;-webkit-text-stroke:1.5px var(--gold);color:transparent;margin-bottom:30px;opacity:0;animation:slideUp .9s ease .65s forwards;}
+.hero-sub{font-size:11px;letter-spacing:4px;color:var(--light);text-transform:uppercase;margin-bottom:40px;opacity:0;animation:slideUp .8s ease .8s forwards;}
+.hero-desc{font-family:'DM Serif Display',serif;font-size:17px;line-height:1.8;color:var(--light);max-width:540px;margin-bottom:50px;opacity:0;animation:slideUp .8s ease .95s forwards;}
+.hero-btns{display:flex;gap:20px;opacity:0;animation:slideUp .8s ease 1.1s forwards;}
+.btn-gold{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;text-decoration:none;background:var(--gold);color:var(--bg);padding:16px 32px;display:inline-block;transition:all .3s;cursor:none;border:none;}
+.btn-gold:hover{background:var(--gold2);transform:translateY(-2px);}
+.btn-ghost{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;text-transform:uppercase;background:transparent;color:var(--white);border:1px solid var(--border);padding:16px 32px;cursor:none;transition:all .3s;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-2px);}
+.hero-stats{position:absolute;bottom:0;left:0;right:0;display:flex;border-top:1px solid var(--border);z-index:2;opacity:0;animation:fadeIn .8s ease 1.3s forwards;}
+.stat{flex:1;padding:24px 40px;border-right:1px solid var(--border);transition:background .3s;}
+.stat:last-child{border-right:none;}
+.stat:hover{background:rgba(212,168,67,.04);}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--gold);letter-spacing:2px;line-height:1;}
+.stat-label{font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+.scroll-hint{position:absolute;bottom:120px;right:60px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2;opacity:0;animation:fadeIn 1s ease 1.5s forwards;}
+.scroll-line{width:1px;height:60px;background:linear-gradient(var(--gold),transparent);animation:scrollPulse 2s ease infinite;}
+.scroll-text{font-size:7px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;writing-mode:vertical-rl;}
+@keyframes scrollPulse{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+/* TICKER */
+.ticker{background:var(--gold);color:var(--bg);padding:11px 0;overflow:hidden;}
+.ticker-track{display:flex;white-space:nowrap;animation:ticker 25s linear infinite;}
+.ticker-item{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:5px;padding:0 32px;flex-shrink:0;}
+.ticker-item::after{content:' // ';opacity:.5;}
+@keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+
+/* SECTIONS */
+.section{padding:120px 80px;max-width:1400px;margin:0 auto;}
+.sec-eyebrow{font-size:9px;letter-spacing:5px;color:var(--gold);text-transform:uppercase;display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+.sec-eyebrow::before{content:'';width:30px;height:1px;background:var(--gold);}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(50px,6vw,88px);line-height:.95;letter-spacing:2px;margin-bottom:70px;}
+.sec-title span{-webkit-text-stroke:1px var(--gold);color:transparent;}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s ease,transform .9s ease;}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .9s ease,transform .9s ease;}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .9s ease,transform .9s ease;}
+.reveal.visible,.reveal-left.visible,.reveal-right.visible{opacity:1;transform:none;}
+
+/* ABOUT */
+.about-wrap{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.about-box{background:var(--card);border:1px solid var(--border);padding:48px;position:relative;overflow:hidden;}
+.about-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);}
+.about-name-big{font-family:'Bebas Neue',sans-serif;font-size:72px;line-height:.9;color:rgba(212,168,67,.06);position:absolute;bottom:16px;right:16px;letter-spacing:2px;pointer-events:none;}
+.about-tag{font-size:9px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:16px;}
+.about-role-display{font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--white);letter-spacing:2px;margin-bottom:20px;line-height:1;}
+.about-films{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;}
+.about-film{font-size:8px;letter-spacing:2px;color:var(--gold);border:1px solid rgba(212,168,67,.25);padding:4px 10px;background:rgba(212,168,67,.05);text-transform:uppercase;}
+.about-text{font-family:'DM Serif Display',serif;font-size:16px;line-height:1.9;color:var(--light);margin-bottom:22px;}
+.about-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;}
+.about-detail{border-left:2px solid var(--gold-dim);padding:8px 14px;}
+.about-detail-label{font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.about-detail-value{font-size:12px;color:var(--white);}
+
+/* TIMELINE */
+.exp-section{background:var(--dark);}
+.timeline{position:relative;padding-left:40px;}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(var(--gold),var(--gold-dim) 80%,transparent);}
+.tl-item{position:relative;padding-bottom:56px;}
+.tl-item:last-child{padding-bottom:0;}
+.tl-dot{position:absolute;left:-44px;top:4px;width:10px;height:10px;background:var(--gold);border:2px solid var(--bg);box-shadow:0 0 0 3px rgba(212,168,67,.2);transition:box-shadow .3s;}
+.tl-item:hover .tl-dot{box-shadow:0 0 0 6px rgba(212,168,67,.12);}
+.tl-period{font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:8px;}
+.tl-role{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--white);letter-spacing:1px;line-height:1;margin-bottom:4px;}
+.tl-company{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+.tl-content{background:var(--card);border:1px solid var(--border);padding:22px 26px;position:relative;overflow:hidden;transition:border-color .3s,transform .3s;}
+.tl-item:hover .tl-content{border-color:rgba(212,168,67,.2);transform:translateX(4px);}
+.tl-content::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);transform:scaleY(0);transform-origin:top;transition:transform .4s;}
+.tl-item:hover .tl-content::before{transform:scaleY(1);}
+.tl-bullets{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.tl-bullets li{font-size:12px;color:var(--light);line-height:1.6;display:flex;gap:10px;}
+.tl-bullets li::before{content:'--';color:var(--gold-dim);flex-shrink:0;}
+.tl-films{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px;}
+.tl-film{font-size:8px;letter-spacing:1.5px;color:var(--gold);border:1px solid rgba(212,168,67,.2);padding:3px 8px;background:rgba(212,168,67,.04);text-transform:uppercase;}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:48px;}
+.skills-col-title{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--white);margin-bottom:28px;padding-bottom:12px;border-bottom:1px solid var(--border);}
+.skill-row{margin-bottom:22px;}
+.skill-header{display:flex;justify-content:space-between;margin-bottom:8px;}
+.skill-name{font-size:10px;letter-spacing:2px;color:var(--light);text-transform:uppercase;}
+.skill-pct{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);}
+.skill-track{height:2px;background:var(--border);position:relative;overflow:hidden;}
+.skill-fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--gold-dim),var(--gold));width:0;transition:width 1.6s cubic-bezier(.4,0,.2,1);}
+.skill-fill.go{width:var(--w);}
+
+/* CERTS */
+.cred-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);}
+.cred-item{background:var(--card);padding:36px 30px;position:relative;overflow:hidden;transition:background .3s;}
+.cred-item:hover{background:#1a1814;}
+.cred-item::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--gold);transform:scaleX(0);transition:transform .4s;}
+.cred-item:hover::after{transform:scaleX(1);}
+.cred-num{font-family:'Bebas Neue',sans-serif;font-size:52px;color:rgba(212,168,67,.07);position:absolute;top:10px;right:16px;}
+.cred-label{font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:12px;}
+.cred-title{font-family:'DM Serif Display',serif;font-size:15px;color:var(--white);line-height:1.5;margin-bottom:8px;}
+.cred-sub{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:56px;}
+.edu-card{background:var(--card);border:1px solid var(--border);padding:30px;position:relative;overflow:hidden;transition:border-color .3s;}
+.edu-card:hover{border-color:rgba(212,168,67,.25);}
+.edu-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--gold);}
+.edu-year{font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:10px;}
+.edu-degree{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--white);margin-bottom:5px;}
+.edu-inst{font-size:11px;color:var(--muted);}
+.lang-row{display:flex;gap:0;border:1px solid var(--border);}
+.lang-item{flex:1;padding:36px 30px;border-right:1px solid var(--border);text-align:center;transition:background .3s;}
+.lang-item:last-child{border-right:none;}
+.lang-item:hover{background:rgba(212,168,67,.04);}
+.lang-name{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:2px;color:var(--white);margin-bottom:4px;}
+.lang-level{font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:20px;}
+.lang-circle{width:70px;height:70px;margin:0 auto;position:relative;}
+.lang-circle svg{transform:rotate(-90deg);}
+.lang-pct-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);}
+
+/* CONTACT SECTION */
+.contact-section{background:var(--dark);}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;}
+.contact-big{font-family:'Bebas Neue',sans-serif;font-size:clamp(48px,7vw,88px);line-height:.9;color:var(--white);margin-bottom:40px;}
+.contact-big span{-webkit-text-stroke:1px var(--gold);color:transparent;}
+.c-link{display:flex;align-items:center;gap:20px;padding:20px 0;border-bottom:1px solid var(--border);text-decoration:none;color:var(--white);transition:padding-left .3s;}
+.c-link:hover{padding-left:10px;}
+.c-link-ico{width:38px;height:38px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:border-color .25s,background .25s;}
+.c-link:hover .c-link-ico{border-color:var(--gold);background:rgba(212,168,67,.07);}
+.c-link-label{font-size:8px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:2px;}
+.c-link-value{font-size:13px;color:var(--white);transition:color .25s;}
+.c-link:hover .c-link-value{color:var(--gold);}
+.c-link-arrow{margin-left:auto;color:var(--muted);transition:transform .25s,color .25s;}
+.c-link:hover .c-link-arrow{transform:translateX(4px);color:var(--gold);}
+.avail-box{background:var(--card);border:1px solid var(--border);padding:36px;position:relative;overflow:hidden;}
+.avail-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);}
+.avail-title{font-size:9px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:20px;}
+.avail-list{display:flex;flex-direction:column;gap:12px;}
+.avail-item{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--light);}
+.avail-item::before{content:'';width:6px;height:6px;background:var(--gold);flex-shrink:0;}
+.loc-box{background:var(--card);border:1px solid var(--border);padding:36px;margin-top:20px;}
+.loc-city{font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--white);line-height:1;margin-bottom:4px;}
+.loc-country{font-size:9px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:28px 80px;display:flex;align-items:center;justify-content:space-between;}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:var(--gold);}
+.footer-copy{font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;}
+
+/* ═══════════════════════════════════
+   GET IN TOUCH SLIDE PANEL
+═══════════════════════════════════ */
+.git-overlay{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,0);pointer-events:none;transition:background .4s ease;}
+.git-overlay.open{background:rgba(0,0,0,.82);pointer-events:all;backdrop-filter:blur(6px);}
+.git-panel{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:#0d0c0b;border-left:1px solid var(--gold-dim);z-index:8001;transform:translateX(100%);transition:transform .5s cubic-bezier(.76,0,.24,1);display:flex;flex-direction:column;overflow:hidden;}
+.git-panel.open{transform:translateX(0);}
+
+/* panel header */
+.git-header{display:flex;align-items:center;justify-content:space-between;padding:22px 28px;border-bottom:1px solid #1e1c18;flex-shrink:0;background:#0d0c0b;}
+.git-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;color:var(--white);}
+.git-title em{color:var(--gold);font-style:normal;}
+.git-close{width:34px;height:34px;border:1px solid #222018;background:transparent;cursor:none;display:flex;align-items:center;justify-content:center;transition:border-color .25s,background .25s;}
+.git-close:hover{border-color:var(--gold);background:rgba(212,168,67,.08);}
+.git-close svg{stroke:var(--white);transition:stroke .25s;}
+.git-close:hover svg{stroke:var(--gold);}
+
+/* scrollable body */
+.git-body{flex:1;overflow-y:auto;padding:26px 28px;scrollbar-width:thin;scrollbar-color:var(--gold-dim) transparent;}
+
+/* profile card */
+.git-profile{display:flex;align-items:center;gap:16px;background:#141210;border:1px solid #222018;padding:18px 20px;margin-bottom:26px;position:relative;}
+.git-profile::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--gold);}
+.git-avatar{width:54px;height:54px;background:linear-gradient(135deg,#1e1a10,#0a0908);border:1px solid var(--gold-dim);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:1px;}
+.git-pname{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--white);}
+.git-prole{font-size:8px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-top:3px;}
+.git-ploc{font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:3px;}
+
+/* section label */
+.git-sec{font-size:8px;letter-spacing:4px;color:var(--gold);text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:10px;}
+.git-sec::after{content:'';flex:1;height:1px;background:#1e1c18;}
+
+/* contact rows */
+.git-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #1a1814;text-decoration:none;color:var(--white);transition:padding-left .3s;}
+.git-row:last-of-type{border-bottom:none;}
+.git-row:hover{padding-left:8px;}
+.git-ico{width:34px;height:34px;border:1px solid #222018;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-family:'Bebas Neue',sans-serif;transition:border-color .25s,background .25s;}
+.git-row:hover .git-ico{border-color:var(--gold);background:rgba(212,168,67,.07);}
+.git-row-label{font-size:7px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:2px;}
+.git-row-val{font-size:13px;color:var(--white);transition:color .25s;word-break:break-all;}
+.git-row:hover .git-row-val{color:var(--gold);}
+.git-arrow{margin-left:auto;color:var(--muted);flex-shrink:0;transition:transform .25s,color .25s;}
+.git-row:hover .git-arrow{transform:translateX(4px);color:var(--gold);}
+
+.git-div{height:1px;background:#1a1814;margin:22px 0;}
+
+/* chips */
+.git-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.git-chip{font-size:8px;letter-spacing:2px;text-transform:uppercase;padding:7px 12px;border:1px solid #222018;background:transparent;color:var(--muted);cursor:none;transition:all .22s;font-family:'Space Mono',monospace;}
+.git-chip:hover,.git-chip.active{border-color:var(--gold);color:var(--gold);background:rgba(212,168,67,.07);}
+
+/* message */
+.git-textarea{width:100%;background:#0a0908;border:1px solid #222018;color:var(--white);font-family:'Space Mono',monospace;font-size:11px;padding:14px;resize:none;height:90px;outline:none;margin-top:12px;transition:border-color .25s;}
+.git-textarea::placeholder{color:var(--muted);}
+.git-textarea:focus{border-color:var(--gold-dim);}
+.git-send{width:100%;margin-top:10px;background:var(--gold);color:var(--bg);font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:4px;border:none;padding:15px;cursor:none;transition:background .25s,transform .2s;}
+.git-send:hover{background:var(--gold2);transform:translateY(-1px);}
+.git-success{display:none;align-items:center;gap:10px;margin-top:10px;background:rgba(212,168,67,.1);border:1px solid var(--gold-dim);padding:12px 16px;font-size:9px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;font-family:'Space Mono',monospace;}
+.git-success.show{display:flex;}
+
+/* ANIMATIONS */
+@keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:14px 20px;}
+  .nav-links{display:none;}
+  .hero-content{padding:0 20px;}
+  .section{padding:70px 20px;}
+  .about-wrap,.contact-grid{grid-template-columns:1fr;}
+  .skills-grid,.cred-grid,.edu-grid{grid-template-columns:1fr;}
+  .lang-row{flex-direction:column;}
+  .lang-item{border-right:none;border-bottom:1px solid var(--border);}
+  .hero-stats{display:none;}
+  footer{padding:20px;flex-direction:column;gap:10px;text-align:center;}
+  .git-panel{width:100vw;border-left:none;}
+  .git-body{padding:20px 18px;}
+  .git-header{padding:18px;}
+}
+</style>
+
+<script>
+function openPanel(){document.getElementById('gitPanel').classList.add('open');document.getElementById('gitOverlay').classList.add('open');document.body.style.overflow='hidden';}
+function closePanel(){document.getElementById('gitPanel').classList.remove('open');document.getElementById('gitOverlay').classList.remove('open');document.body.style.overflow='';}
+function toggleChip(el){el.classList.toggle('active');}
+function sendMsg(){
+  var msg=document.getElementById('gitMsg').value.trim();
+  var chips=[];
+  document.querySelectorAll('.git-chip.active').forEach(function(c){chips.push(c.textContent.trim());});
+  var cstr=chips.join(', ');
+  if(!msg){var t=document.getElementById('gitMsg');t.focus();t.style.borderColor='#c04a3a';setTimeout(function(){t.style.borderColor='';},1500);return;}
+  var sub=encodeURIComponent('Project Enquiry'+(cstr?' - '+cstr:''));
+  var bod=encodeURIComponent((cstr?'Project: '+cstr+'\n\n':'')+msg);
+  window.open('mailto:143chavansuraj@gmail.com?subject='+sub+'&body='+bod);
+  document.getElementById('gitOK').classList.add('show');
+  document.getElementById('gitMsg').value='';
+  document.querySelectorAll('.git-chip.active').forEach(function(c){c.classList.remove('active');});
+  setTimeout(function(){document.getElementById('gitOK').classList.remove('show');},4000);
+}
+window.addEventListener('DOMContentLoaded',function(){
+  document.getElementById('gitClose').addEventListener('click',closePanel);
+  document.getElementById('gitOverlay').addEventListener('click',closePanel);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closePanel();});
+});
+</script>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="progress"></div>
+
+<!-- GET IN TOUCH OVERLAY -->
+<div class="git-overlay" id="gitOverlay"></div>
+
+<!-- GET IN TOUCH PANEL -->
+<div class="git-panel" id="gitPanel">
+  <div class="git-header">
+    <div class="git-title">GET IN <em>TOUCH</em></div>
+    <button class="git-close" id="gitClose">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><line x1="1" y1="1" x2="13" y2="13" stroke-width="1.5" stroke-linecap="round"/><line x1="13" y1="1" x2="1" y2="13" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="git-body">
+    <!-- Profile Card -->
+    <div class="git-profile">
+      <div class="git-avatar">DC</div>
+      <div>
+        <div class="git-pname">DIGVIJAY CHAVHAN</div>
+        <div class="git-prole">CGI Generalist - 3D Artist</div>
+        <div class="git-ploc">Nashik, Maharashtra, India</div>
+      </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="git-sec">Contact</div>
+    <a href="mailto:143chavansuraj@gmail.com" class="git-row">
+      <div class="git-ico">@</div>
+      <div><div class="git-row-label">Email</div><div class="git-row-val">143chavansuraj@gmail.com</div></div>
+      <div class="git-arrow">-&gt;</div>
+    </a>
+    <a href="tel:+917668645736" class="git-row">
+      <div class="git-ico">#</div>
+      <div><div class="git-row-label">Phone</div><div class="git-row-val">+91 76686 45736</div></div>
+      <div class="git-arrow">-&gt;</div>
+    </a>
+    <a href="https://www.linkedin.com/in/digvijay-chavhan" target="_blank" class="git-row">
+      <div class="git-ico">IN</div>
+      <div><div class="git-row-label">LinkedIn</div><div class="git-row-val">linkedin.com/in/digvijay-chavhan</div></div>
+      <div class="git-arrow">-&gt;</div>
+    </a>
+    <a href="https://www.artstation.com/digvijay-chavhan" target="_blank" class="git-row">
+      <div class="git-ico">AS</div>
+      <div><div class="git-row-label">Portfolio</div><div class="git-row-val">artstation.com/digvijay-chavhan</div></div>
+      <div class="git-arrow">-&gt;</div>
+    </a>
+
+    <div class="git-div"></div>
+
+    <!-- Project Type -->
+    <div class="git-sec">What's Your Project?</div>
+    <div class="git-chips">
+      <button class="git-chip" onclick="toggleChip(this)">3D Modeling</button>
+      <button class="git-chip" onclick="toggleChip(this)">Texturing</button>
+      <button class="git-chip" onclick="toggleChip(this)">Lighting</button>
+      <button class="git-chip" onclick="toggleChip(this)">AR / VR</button>
+      <button class="git-chip" onclick="toggleChip(this)">Film / VFX</button>
+      <button class="git-chip" onclick="toggleChip(this)">Game Assets</button>
+      <button class="git-chip" onclick="toggleChip(this)">Environment</button>
+      <button class="git-chip" onclick="toggleChip(this)">Other</button>
+    </div>
+
+    <div class="git-div"></div>
+
+    <!-- Message -->
+    <div class="git-sec">Send a Message</div>
+    <textarea class="git-textarea" id="gitMsg" placeholder="Tell me about your project..."></textarea>
+    <button class="git-send" onclick="sendMsg()">SEND MESSAGE</button>
+    <div class="git-success" id="gitOK">Message ready - check your mail app!</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">DC<em>.</em></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#credentials">Credentials</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="nav-cta" onclick="openPanel()">Get In Touch</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">CGI Generalist &nbsp;|&nbsp; VFX Artist &nbsp;|&nbsp; 3D Specialist</div>
+    <div class="hero-title">DIGVIJAY</div>
+    <div class="hero-title-outline">CHAVHAN</div>
+    <div class="hero-sub">3D Modeling &nbsp;|&nbsp; Texturing &nbsp;|&nbsp; Lighting &nbsp;|&nbsp; AR/VR &nbsp;|&nbsp; Film VFX</div>
+    <p class="hero-desc">Dynamic 3D Generalist with expertise in modeling, texturing, lighting and asset creation. Delivered high-quality VFX for <strong style="color:var(--white);">15+ major film productions</strong> including Singham Again, Animal, and Jawan.</p>
+    <div class="hero-btns">
+      <a href="#experience" class="btn-gold">View Experience</a>
+      <button class="btn-ghost" onclick="openPanel()">Get In Touch</button>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">200+</div><div class="stat-label">Assets Delivered</div></div>
+    <div class="stat"><div class="stat-num">15+</div><div class="stat-label">VFX Projects</div></div>
+    <div class="stat"><div class="stat-num">5+</div><div class="stat-label">Years Experience</div></div>
+    <div class="stat"><div class="stat-num">10+</div><div class="stat-label">Tools Mastered</div></div>
+  </div>
+  <div class="scroll-hint"><div class="scroll-line"></div><div class="scroll-text">Scroll</div></div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker"><div class="ticker-track">
+  <span class="ticker-item">Singham Again</span><span class="ticker-item">Animal</span>
+  <span class="ticker-item">Jawan</span><span class="ticker-item">Sarfira</span>
+  <span class="ticker-item">Baby John</span><span class="ticker-item">Indian</span>
+  <span class="ticker-item">Shaitan</span><span class="ticker-item">Maa</span>
+  <span class="ticker-item">Housefull 5</span><span class="ticker-item">Guntur Kaaram</span>
+  <span class="ticker-item">120 Bahadur</span><span class="ticker-item">Rajasahab</span>
+  <span class="ticker-item">Singham Again</span><span class="ticker-item">Animal</span>
+  <span class="ticker-item">Jawan</span><span class="ticker-item">Sarfira</span>
+  <span class="ticker-item">Baby John</span><span class="ticker-item">Indian</span>
+  <span class="ticker-item">Shaitan</span><span class="ticker-item">Maa</span>
+  <span class="ticker-item">Housefull 5</span><span class="ticker-item">Guntur Kaaram</span>
+  <span class="ticker-item">120 Bahadur</span><span class="ticker-item">Rajasahab</span>
+</div></div>
+
+<!-- ABOUT -->
+<section id="about"><div class="section">
+  <div class="about-wrap">
+    <div class="about-visual reveal-left">
+      <div class="about-box">
+        <div class="about-tag">Profile</div>
+        <div class="about-role-display">CGI<br>GENERALIST</div>
+        <div style="font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;">Nashik, Maharashtra, India</div>
+        <div style="height:1px;background:var(--border);margin:18px 0;"></div>
+        <div style="font-size:10px;color:var(--light);line-height:1.8;">Experienced in end-to-end 3D production pipelines across AR/VR, film, and game industries.</div>
+        <div class="about-films">
+          <span class="about-film">Singham Again</span><span class="about-film">Animal</span>
+          <span class="about-film">Jawan</span><span class="about-film">Sarfira</span>
+          <span class="about-film">Baby John</span><span class="about-film">Indian</span>
+          <span class="about-film">Shaitan</span><span class="about-film">Maa</span>
+        </div>
+        <div class="about-name-big">DC</div>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <div class="sec-eyebrow">About Me</div>
+      <h2 class="sec-title" style="margin-bottom:28px;">Creative<br><span>Mind</span></h2>
+      <p class="about-text">I am a <strong style="color:var(--white);">Dynamic 3D Generalist</strong> with strong expertise in modeling, texturing, lighting, layout, and asset creation for AR/VR, films, and games.</p>
+      <p class="about-text">Experienced in managing <strong style="color:var(--white);">end-to-end 3D production pipelines</strong> using industry-standard tools. Proven ability to deliver high-quality, production-ready assets both independently and within collaborative team environments.</p>
+      <div class="about-detail-grid">
+        <div class="about-detail"><div class="about-detail-label">Experience</div><div class="about-detail-value">5+ Years</div></div>
+        <div class="about-detail"><div class="about-detail-label">Location</div><div class="about-detail-value">Nashik, India</div></div>
+        <div class="about-detail"><div class="about-detail-label">Speciality</div><div class="about-detail-value">Film VFX / AR-VR</div></div>
+        <div class="about-detail"><div class="about-detail-label">Status</div><div class="about-detail-value" style="color:var(--gold);">Available</div></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- EXPERIENCE -->
+<div class="exp-section" id="experience"><div class="section">
+  <div class="sec-eyebrow reveal">Career</div>
+  <h2 class="sec-title reveal">Work <span>History</span></h2>
+  <div class="timeline">
+
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-period">May 2025 - Present</div>
+      <div class="tl-role">3D Artist</div>
+      <div class="tl-company">Freelancer</div>
+      <div class="tl-content"><ul class="tl-bullets">
+        <li>Delivering 3D modeling, texturing, lighting, and rendering services.</li>
+        <li>Creating AR/VR assets, environments, vehicles, and props.</li>
+        <li>Managing projects independently, meeting client deadlines.</li>
+        <li>Ensuring optimized topology and performance-ready assets for real-time applications.</li>
+      </ul></div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-period">Sep 2025 - Dec 2025</div>
+      <div class="tl-role">3D Artist</div>
+      <div class="tl-company">Visual Birds Studio</div>
+      <div class="tl-content">
+        <ul class="tl-bullets">
+          <li>Worked on film projects including 120 Bahadur and Rajasahab.</li>
+          <li>Responsible for 3D modeling, texturing, lighting, and layout.</li>
+          <li>Delivered production-ready assets aligned with creative direction.</li>
+        </ul>
+        <div class="tl-films"><span class="tl-film">120 Bahadur</span><span class="tl-film">Rajasahab</span></div>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-period">Feb 2023 - Feb 2025</div>
+      <div class="tl-role">3D Generalist</div>
+      <div class="tl-company">NYVFXWAALA LLP</div>
+      <div class="tl-content">
+        <ul class="tl-bullets">
+          <li>Contributed as a 3D Generalist on major film productions.</li>
+          <li>Handled modeling, texturing, lighting, and look development tasks.</li>
+          <li>Collaborated with cross-functional VFX teams to deliver high-end cinematic visuals.</li>
+          <li>Ensured assets met studio-level quality standards and deadlines.</li>
+        </ul>
+        <div class="tl-films">
+          <span class="tl-film">Singham Again</span><span class="tl-film">Animal</span>
+          <span class="tl-film">Sarfira</span><span class="tl-film">Baby John</span>
+          <span class="tl-film">Indian</span><span class="tl-film">Shaitan</span>
+          <span class="tl-film">Maa</span><span class="tl-film">Housefull 5</span>
+          <span class="tl-film">Jawan</span><span class="tl-film">Guntur Kaaram</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-period">Apr 2021 - Feb 2023</div>
+      <div class="tl-role">3D Modeling and Texturing Artist</div>
+      <div class="tl-company">Prismart Productions</div>
+      <div class="tl-content"><ul class="tl-bullets">
+        <li>Designed and textured 3D assets, props, and environments.</li>
+        <li>Worked on AR/VR-based projects ensuring optimized performance and visual quality.</li>
+        <li>Maintained asset consistency according to project guidelines and production standards.</li>
+      </ul></div>
+    </div>
+
+    <div class="tl-item reveal">
+      <div class="tl-dot"></div>
+      <div class="tl-period">Jun 2020 - Mar 2021</div>
+      <div class="tl-role">3D Modeling Artist</div>
+      <div class="tl-company">Freelance</div>
+      <div class="tl-content"><ul class="tl-bullets">
+        <li>Created high-quality 3D models and props for various projects.</li>
+        <li>Developed optimized assets suitable for production pipelines.</li>
+        <li>Collaborated with clients to meet creative and technical requirements.</li>
+      </ul></div>
+    </div>
+
+  </div>
+</div></div>
+
+<!-- SKILLS -->
+<section id="skills"><div class="section">
+  <div class="sec-eyebrow reveal">Toolkit</div>
+  <h2 class="sec-title reveal">Skills and <span>Software</span></h2>
+  <div class="skills-grid" id="skillsGrid">
+    <div class="reveal">
+      <div class="skills-col-title">3D and VFX Tools</div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">Autodesk Maya</span><span class="skill-pct">90%</span></div><div class="skill-track"><div class="skill-fill" style="--w:90%"></div></div></div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">ZBrush</span><span class="skill-pct">88%</span></div><div class="skill-track"><div class="skill-fill" style="--w:88%"></div></div></div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">Substance Painter</span><span class="skill-pct">85%</span></div><div class="skill-track"><div class="skill-fill" style="--w:85%"></div></div></div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">Marmoset Toolbag</span><span class="skill-pct">80%</span></div><div class="skill-track"><div class="skill-fill" style="--w:80%"></div></div></div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">Marvelous Designer</span><span class="skill-pct">78%</span></div><div class="skill-track"><div class="skill-fill" style="--w:78%"></div></div></div>
+    </div>
+    <div class="reveal">
+      <div class="skills-col-title">Design and Real-Time</div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">Photoshop</span><span class="skill-pct">85%</span></div><div class="skill-track"><div class="skill-fill" style="--w:85%"></div></div></div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">Character Creator</span><span class="skill-pct">75%</span></div><div class="skill-track"><div class="skill-fill" style="--w:75%"></div></div></div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">SpeedTree</span><span class="skill-pct">72%</span></div><div class="skill-track"><div class="skill-fill" style="--w:72%"></div></div></div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">Unreal Engine 5</span><span class="skill-pct">70%</span></div><div class="skill-track"><div class="skill-fill" style="--w:70%"></div></div></div>
+      <div class="skill-row"><div class="skill-header"><span class="skill-name">After Effects</span><span class="skill-pct">68%</span></div><div class="skill-track"><div class="skill-fill" style="--w:68%"></div></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- CREDENTIALS -->
+<section id="credentials" style="background:var(--dark);padding:0;max-width:100%;"><div style="max-width:1400px;margin:0 auto;padding:120px 80px;">
+  <div class="sec-eyebrow reveal">Achievements</div>
+  <h2 class="sec-title reveal">Certificates and <span>Education</span></h2>
+  <div class="cred-grid">
+    <div class="cred-item reveal"><div class="cred-num">01</div><div class="cred-label">Certificate</div><div class="cred-title">Arena Certified Expert in Advanced 3D Animation and Visual Effects</div><div class="cred-sub">Arena Animation</div></div>
+    <div class="cred-item reveal"><div class="cred-num">02</div><div class="cred-label">Certificate</div><div class="cred-title">Autodesk Certified Professional - Maya for 3D Artists</div><div class="cred-sub">Autodesk</div></div>
+    <div class="cred-item reveal"><div class="cred-num">03</div><div class="cred-label">Certificate</div><div class="cred-title">Substance Painter Certification</div><div class="cred-sub">Adobe / Substance</div></div>
+  </div>
+  <div class="edu-grid">
+    <div class="edu-card reveal"><div class="edu-year">2018 - 2020</div><div class="edu-degree">Diploma in Animation Engineering</div><div class="edu-inst">Arema Animation</div></div>
+    <div class="edu-card reveal"><div class="edu-year">2021 - 2024</div><div class="edu-degree">Bachelor of Arts Degree</div><div class="edu-inst">Yashwantrao Chavan Maharashtra Open University</div></div>
+  </div>
+  <div class="lang-row reveal" style="margin-top:56px;">
+    <div class="lang-item"><div class="lang-name">Marathi</div><div class="lang-level">Native</div><div class="lang-circle"><svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" fill="none" stroke="#1e1c18" stroke-width="3"/><circle cx="35" cy="35" r="28" fill="none" stroke="#d4a843" stroke-width="3" stroke-dasharray="175.9" stroke-dashoffset="0" stroke-linecap="round"/></svg><div class="lang-pct-text">100</div></div></div>
+    <div class="lang-item"><div class="lang-name">English</div><div class="lang-level">Proficient</div><div class="lang-circle"><svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" fill="none" stroke="#1e1c18" stroke-width="3"/><circle cx="35" cy="35" r="28" fill="none" stroke="#d4a843" stroke-width="3" stroke-dasharray="175.9" stroke-dashoffset="35.2" stroke-linecap="round"/></svg><div class="lang-pct-text">80</div></div></div>
+    <div class="lang-item"><div class="lang-name">Hindi</div><div class="lang-level">Native</div><div class="lang-circle"><svg width="70" height="70" viewBox="0 0 70 70"><circle cx="35" cy="35" r="28" fill="none" stroke="#1e1c18" stroke-width="3"/><circle cx="35" cy="35" r="28" fill="none" stroke="#d4a843" stroke-width="3" stroke-dasharray="175.9" stroke-dashoffset="0" stroke-linecap="round"/></svg><div class="lang-pct-text">100</div></div></div>
+  </div>
+</div></section>
+
+<!-- CONTACT -->
+<div class="contact-section" id="contact"><div class="section">
+  <div class="contact-grid">
+    <div>
+      <div class="sec-eyebrow reveal">Let's Work</div>
+      <div class="contact-big reveal">GET IN<br><span>TOUCH</span></div>
+      <div>
+        <a href="mailto:143chavansuraj@gmail.com" class="c-link reveal"><div class="c-link-ico">@</div><div><div class="c-link-label">Email</div><div class="c-link-value">143chavansuraj@gmail.com</div></div><div class="c-link-arrow">-&gt;</div></a>
+        <a href="tel:+917668645736" class="c-link reveal"><div class="c-link-ico">#</div><div><div class="c-link-label">Phone</div><div class="c-link-value">+91 76686 45736</div></div><div class="c-link-arrow">-&gt;</div></a>
+        <a href="https://www.linkedin.com/in/digvijay-chavhan" target="_blank" class="c-link reveal"><div class="c-link-ico" style="font-weight:700;font-size:10px;">IN</div><div><div class="c-link-label">LinkedIn</div><div class="c-link-value">linkedin.com/in/digvijay-chavhan</div></div><div class="c-link-arrow">-&gt;</div></a>
+        <a href="https://www.artstation.com/digvijay-chavhan" target="_blank" class="c-link reveal"><div class="c-link-ico" style="font-weight:700;font-size:10px;">AS</div><div><div class="c-link-label">Portfolio</div><div class="c-link-value">artstation.com/digvijay-chavhan</div></div><div class="c-link-arrow">-&gt;</div></a>
+      </div>
+    </div>
+    <div class="reveal-right">
+      <div class="avail-box">
+        <div class="avail-title">Available For</div>
+        <div class="avail-list">
+          <div class="avail-item">Freelance Projects</div>
+          <div class="avail-item">Full-Time Positions</div>
+          <div class="avail-item">AR / VR Asset Creation</div>
+          <div class="avail-item">Film and Game Production</div>
+          <div class="avail-item">3D Modeling and Texturing</div>
+        </div>
+      </div>
+      <div class="loc-box">
+        <div class="loc-city">Nashik</div>
+        <div class="loc-country">Maharashtra, India - 422101</div>
+      </div>
+    </div>
+  </div>
+</div></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Digvijay Chavhan</div>
+  <div class="footer-copy">CGI Generalist - Nashik, India - 2025</div>
+</footer>
+
+<script>
+// Custom cursor
+var cur=document.getElementById('cursor');
+var ring=document.getElementById('cursor-ring');
+document.addEventListener('mousemove',function(e){
+  cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+  setTimeout(function(){ring.style.left=e.clientX+'px'; ring.style.top=e.clientY+'px';},80);
+});
+document.querySelectorAll('a,button,.stat,.tl-item').forEach(function(el){
+  el.addEventListener('mouseenter',function(){cur.style.width='14px';cur.style.height='14px';ring.style.width='50px';ring.style.height='50px';});
+  el.addEventListener('mouseleave',function(){cur.style.width='8px';cur.style.height='8px';ring.style.width='36px';ring.style.height='36px';});
+});
+
+// Progress bar
+window.addEventListener('scroll',function(){
+  var pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('progress').style.width=pct+'%';
+});
+
+// Scroll reveal
+var ro=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){if(e.isIntersecting)setTimeout(function(){e.target.classList.add('visible');},60);});
+},{threshold:0.1});
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right').forEach(function(el){ro.observe(el);});
+
+// Skill bars
+var sg=document.getElementById('skillsGrid');
+if(sg){new IntersectionObserver(function(entries){
+  entries.forEach(function(e){if(e.isIntersecting)e.target.querySelectorAll('.skill-fill').forEach(function(b){setTimeout(function(){b.classList.add('go');},200);});});
+},{threshold:0.3}).observe(sg);}
+</script>
+</body>
+</html>
